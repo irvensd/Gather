@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
@@ -103,7 +103,19 @@ export default function SignInScreen() {
         })} testID="sign-in-submit" />
         <Link href="/(auth)/forgot-password"><Text style={[theme.type.body, { color: theme.colors.primary }]}>Forgot password</Text></Link>
         <Link href="/(auth)/sign-up"><Text style={[theme.type.body, { color: theme.colors.text }]}>Create an account</Text></Link>
-        <Text onPress={() => router.dismissTo('/')} style={[theme.type.body, { color: theme.colors.secondary }]}>Keep browsing</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            if (router.canDismiss()) {
+              router.dismiss();
+              return;
+            }
+            router.dismissTo('/');
+          }}
+          style={{ minHeight: 44, justifyContent: 'center' }}
+        >
+          <Text style={[theme.type.body, { color: theme.colors.secondary }]}>Keep browsing</Text>
+        </Pressable>
       </ScrollView>
     </ScreenContainer>
   );
