@@ -7,6 +7,8 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, V
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CommentCard } from '@/components/comments/CommentCard';
+import { CommunityAvatar } from '@/components/community/CommunityAvatar';
+import { PostTypeTag } from '@/components/feed/PostTypeTag';
 import { PrayedButton } from '@/components/feed/PrayedButton';
 import { RichText } from '@/components/scripture/RichText';
 import { ScriptureReferenceList } from '@/components/scripture/ScriptureReference';
@@ -18,6 +20,7 @@ import { SaveButton } from '@/components/ui/SaveButton';
 import { SegmentedFilter } from '@/components/ui/SegmentedFilter';
 import { VoteControl } from '@/components/ui/VoteControl';
 import { readableCommunityName } from '@/constants/communities';
+import { communityColorFor } from '@/constants/communityColors';
 import { postByline } from '@/constants/postTypes';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useContentActions } from '@/features/posts/actions';
@@ -51,7 +54,9 @@ export function Discussion({ postId, focusCommentId }: { postId: string; focusCo
   const submission = useRef<{ id: string; userId: string; postId: string } | null>(null);
   const sending = useRef(false);
   const create = useMutation({
-    onSettled: () => { sending.current = false; },
+    onSettled: () => {
+      sending.current = false;
+    },
     mutationFn: async (submissionId: string) => {
       const references: ScriptureReference[] = mergeReferences([], body);
       return (await getApi()).createComment({ submissionId, postId, parentCommentId: replyToId, body, scriptureReferences: references });
@@ -89,19 +94,29 @@ export function Discussion({ postId, focusCommentId }: { postId: string; focusCo
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <View style={{ paddingTop: insets.top, flexDirection: 'row', alignItems: 'center' }}>
         <IconButton label="Back" name="chevron-back" onPress={() => router.back()} />
-        <Text numberOfLines={1} style={[theme.type.section, { flex: 1, color: theme.colors.text }]}>
-          {readableCommunityName(item.communityName)}
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(`/community/${item.communitySlug}`)}
+          style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}
+        >
+          <CommunityAvatar color={communityColorFor(item.communityId, item.communityColor)} icon={item.communityIcon} size={28} />
+          <Text numberOfLines={1} style={[theme.type.section, { flexShrink: 1, color: theme.colors.text }]}>
+            {readableCommunityName(item.communityName)}
+          </Text>
+        </Pressable>
         <IconButton color={theme.colors.secondary} label="Share" name="share-outline" onPress={() => void sharePost(item)} />
         <IconButton color={theme.colors.secondary} label="More actions" name="ellipsis-horizontal" onPress={() => actions.openPostMenu(item)} />
       </View>
       <FlatList
         ListHeaderComponent={
           <View style={{ paddingVertical: theme.spacing.lg, gap: theme.spacing.md }}>
-            <Text style={[theme.type.body, { color: theme.colors.text }]}>
+            <PostTypeTag type={item.type} />
+            <Text style={[theme.type.body, { color: theme.colors.muted }]}>
               {postByline(item.type, item.authorDisplayName || item.authorUsername || 'Deleted user')} · {formatFriendlyTime(item.createdAt)}
             </Text>
-            <Text accessibilityRole="header" style={[theme.type.postTitle, { color: theme.colors.text }]}>{item.title}</Text>
+            <Text accessibilityRole="header" style={[theme.type.postTitle, { color: theme.colors.text }]}>
+              {item.title}
+            </Text>
             {item.status === 'published' ? (
               <RichText onReference={openReference} text={item.body} />
             ) : (

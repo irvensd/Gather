@@ -2,13 +2,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 
+import { CommunityAvatar } from '@/components/community/CommunityAvatar';
+import { PostTypeTag } from '@/components/feed/PostTypeTag';
 import { PrayedButton } from '@/components/feed/PrayedButton';
 import { ScriptureReferenceList } from '@/components/scripture/ScriptureReference';
 import { IconButton } from '@/components/ui/IconButton';
 import { SaveButton } from '@/components/ui/SaveButton';
 import { VoteControl } from '@/components/ui/VoteControl';
 import { readableCommunityName } from '@/constants/communities';
-import { postByline, postTypeLabel } from '@/constants/postTypes';
+import { communityColorFor } from '@/constants/communityColors';
+import { postByline } from '@/constants/postTypes';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { bodyPreview } from '@/lib/domain/feed';
 import { formatFriendlyTime } from '@/lib/time';
@@ -61,26 +64,29 @@ export function PostCard({
         gap: theme.spacing.sm,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
-        <View style={{ flex: 1, gap: theme.spacing.xs }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+        <Pressable accessibilityElementsHidden hitSlop={4} importantForAccessibility="no-hide-descendants" onPress={onCommunity}>
+          <CommunityAvatar color={communityColorFor(post.communityId, post.communityColor)} icon={post.communityIcon} size={36} />
+        </Pressable>
+        <View style={{ flex: 1, gap: 2 }}>
           <Pressable accessibilityLabel={community} accessibilityRole="button" hitSlop={4} onPress={onCommunity} style={{ alignSelf: 'flex-start' }}>
-            <Text style={[theme.type.body, { color: theme.colors.primary, fontWeight: '600' }]}>
-              {community}
-            </Text>
+            <Text style={[theme.type.body, { color: theme.colors.text, fontWeight: '600' }]}>{community}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: theme.spacing.xs }}>
             {showAuthor ? (
-              <Pressable accessibilityRole="button" onPress={onAuthor} style={{ flexShrink: 1 }}>
-                <Text style={bylineStyle}>{postByline(post.type, author)}</Text>
+              <Pressable accessibilityLabel={postByline(post.type, author)} accessibilityRole="button" onPress={onAuthor} style={{ flexShrink: 1 }}>
+                <Text style={bylineStyle}>{author}</Text>
               </Pressable>
-            ) : (
-              <Text style={[bylineStyle, { flexShrink: 1 }]}>{postTypeLabel(post.type)}</Text>
-            )}
-            <Text style={[bylineStyle, { flexShrink: 1 }]}>· {formatFriendlyTime(post.createdAt)}</Text>
+            ) : null}
+            <Text style={[bylineStyle, { flexShrink: 1 }]}>
+              {showAuthor ? '· ' : ''}
+              {formatFriendlyTime(post.createdAt)}
+            </Text>
           </View>
         </View>
         <IconButton color={theme.colors.muted} label="More actions" name="ellipsis-horizontal" onPress={onMenu} />
       </View>
+      <PostTypeTag type={post.type} />
       <Pressable
         accessibilityLabel={post.title}
         accessibilityRole="button"
@@ -115,8 +121,8 @@ export function PostCard({
           onPress={onPress}
           style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: theme.spacing.xs }}
         >
-          <Ionicons color={theme.colors.muted} name="chatbubble-outline" size={20} />
-          <Text style={[theme.type.caption, { color: theme.colors.text, fontWeight: '600', fontVariant: ['tabular-nums'] }]}>{post.commentCount}</Text>
+          <Ionicons color={theme.colors.muted} name="chatbubble-outline" size={22} />
+          <Text style={[theme.type.body, { color: theme.colors.text, fontWeight: '600', fontVariant: ['tabular-nums'] }]}>{post.commentCount}</Text>
         </Pressable>
         {isOwn ? null : (
           <View style={{ marginLeft: 'auto' }}>

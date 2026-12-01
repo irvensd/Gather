@@ -1,3 +1,4 @@
+import type { CommunityColorId } from '@/constants/communityColors';
 import type { PostType } from '@/types';
 
 export const POST_TYPES: {
@@ -26,6 +27,13 @@ export const POST_TYPES: {
     hint: 'Ask for prayer. Share only what you want public.',
   },
 ];
+
+export const POST_TYPE_COLORS: Record<PostType, CommunityColorId> = {
+  question: 'blue',
+  discussion: 'slate',
+  testimony: 'gold',
+  prayer_request: 'rose',
+};
 
 export function postTypeLabel(type: PostType): string {
   return POST_TYPES.find((item) => item.type === type)?.label ?? 'Post';

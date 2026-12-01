@@ -7,14 +7,18 @@ export type Appearance = 'system' | 'light' | 'dark';
 
 interface PreferenceState {
   appearance: Appearance;
+  welcomeDismissed: boolean;
   setAppearance: (appearance: Appearance) => void;
+  dismissWelcome: () => void;
 }
 
 export const usePreferences = create<PreferenceState>()(
   persist(
     (set) => ({
       appearance: 'system',
+      welcomeDismissed: false,
       setAppearance: (appearance) => set({ appearance }),
+      dismissWelcome: () => set({ welcomeDismissed: true }),
     }),
     {
       name: 'gather.preferences',

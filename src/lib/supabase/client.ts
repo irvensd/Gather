@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as aesjs from 'aes-js';
 import * as SecureStore from 'expo-secure-store';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -31,19 +31,19 @@ class LargeSecureStore {
   }
 
   async getItem(key: string) {
-    const encrypted = await AsyncStorage.getItem(key);
-    if (!encrypted) return encrypted;
-    return this.decrypt(key, encrypted);
+    const stored = await AsyncStorage.getItem(key);
+    if (!stored || Platform.OS === 'web') return stored;
+    return this.decrypt(key, stored);
   }
 
   async setItem(key: string, value: string) {
-    const encrypted = await this.encrypt(key, value);
-    await AsyncStorage.setItem(key, encrypted);
+    const stored = Platform.OS === 'web' ? value : await this.encrypt(key, value);
+    await AsyncStorage.setItem(key, stored);
   }
 
   async removeItem(key: string) {
     await AsyncStorage.removeItem(key);
-    await SecureStore.deleteItemAsync(key);
+    if (Platform.OS !== 'web') await SecureStore.deleteItemAsync(key);
   }
 }
 

@@ -222,6 +222,7 @@ export class DemoStore implements GatherApi {
       communitySlug: community.slug,
       communityName: community.name,
       communityIcon: community.icon,
+      communityColor: community.color,
       authorId: author && author.status !== 'deleted' ? author.id : null,
       authorUsername: author && author.status !== 'deleted' ? author.username : null,
       authorDisplayName: author && author.status !== 'deleted' ? author.displayName : null,

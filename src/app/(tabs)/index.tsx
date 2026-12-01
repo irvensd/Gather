@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { QuietFeedInvite } from '@/components/feed/QuietFeedInvite';
+import { WelcomeCard } from '@/components/feed/WelcomeCard';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { IconButton } from '@/components/ui/IconButton';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
@@ -23,7 +25,11 @@ export default function HomeScreen() {
           <>
             <IconButton label="Search" name="search" onPress={() => router.push('/search')} />
             {session ? null : (
-              <Pressable accessibilityRole="button" onPress={() => router.push('/(auth)/sign-in')} style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 4 }}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/(auth)/sign-in')}
+                style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 4 }}
+              >
                 <Text style={[theme.type.body, { color: theme.colors.primary, fontWeight: '600' }]}>Sign in</Text>
               </Pressable>
             )}
@@ -42,7 +48,12 @@ export default function HomeScreen() {
           value={filter}
         />
       </View>
-      <FeedList filter={filter} notice={backendMode() === 'demo' ? 'Preview conversations on this phone.' : null} />
+      <FeedList
+        filter={filter}
+        header={!session && filter !== 'following' ? <WelcomeCard /> : null}
+        notice={backendMode() === 'demo' ? 'Preview conversations on this phone.' : null}
+        quietFooter={session && filter !== 'following' ? <QuietFeedInvite /> : null}
+      />
     </ScreenContainer>
   );
 }

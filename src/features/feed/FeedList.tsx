@@ -16,11 +16,14 @@ export function FeedList({
   communityId,
   header,
   notice,
+  quietFooter,
 }: {
   filter: FeedFilter;
   communityId?: string;
   header?: ReactElement | null;
   notice?: string | null;
+  /** Shown under a short feed so a quiet day still has a next step. */
+  quietFooter?: ReactElement | null;
 }) {
   const theme = useTheme();
   const [refreshing, setRefreshing] = useState(false);
@@ -33,6 +36,7 @@ export function FeedList({
     getNextPageParam: (last) => last.nextOffset ?? undefined,
   });
   const posts = feed.data?.pages.flatMap((page) => page.items) ?? [];
+  const quiet = !!quietFooter && posts.length > 0 && posts.length < 5 && !feed.hasNextPage;
 
   if (feed.isLoading) return <LoadingSkeleton />;
   if (feed.isError) {
@@ -61,8 +65,9 @@ export function FeedList({
         style={{ flex: 1 }}
         ListEmptyComponent={<EmptyFeedState filter={filter} onExplore={() => router.push('/explore')} />}
         ListFooterComponent={
-          feed.isFetchingNextPage || (notice && posts.length > 0) ? (
+          feed.isFetchingNextPage || (notice && posts.length > 0) || quiet ? (
             <View>
+              {quiet ? quietFooter : null}
               {feed.isFetchingNextPage ? (
                 <ActivityIndicator accessibilityLabel="Loading more posts" color={theme.colors.primary} style={{ paddingVertical: theme.spacing.lg }} />
               ) : null}
@@ -99,7 +104,10 @@ export function FeedList({
             onSave={() => actions.savePost(item)}
             onPress={() => router.push(`/post/${item.id}`)}
             onReference={(reference) =>
-              router.push({ pathname: '/scripture', params: { book: reference.book, chapter: String(reference.chapter), start: String(reference.verseStart), end: String(reference.verseEnd) } })
+              router.push({
+                pathname: '/scripture',
+                params: { book: reference.book, chapter: String(reference.chapter), start: String(reference.verseStart), end: String(reference.verseEnd) },
+              })
             }
             onPray={() => actions.prayPost(item)}
             onVote={(value) => actions.votePost(item, value)}

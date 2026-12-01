@@ -13,14 +13,7 @@ export interface VoteResult {
   userVote: VoteValue;
 }
 export type ReportReason = 'harassment' | 'hate_or_threats' | 'spam_or_scam' | 'personal_information' | 'other';
-export type NotificationType =
-  | 'post_reply'
-  | 'comment_reply'
-  | 'mention'
-  | 'prayer_milestone'
-  | 'vote_milestone'
-  | 'content_removed'
-  | 'new_report';
+export type NotificationType = 'post_reply' | 'comment_reply' | 'mention' | 'prayer_milestone' | 'vote_milestone' | 'content_removed' | 'new_report';
 export type ReportTargetType = 'post' | 'comment';
 export type ModerationActionType = 'remove' | 'lock' | 'unlock' | 'dismiss';
 
@@ -73,6 +66,7 @@ export interface PostCard {
   communitySlug: string;
   communityName: string;
   communityIcon: string;
+  communityColor?: string | null;
   authorId: string | null;
   authorUsername: string | null;
   authorDisplayName: string | null;

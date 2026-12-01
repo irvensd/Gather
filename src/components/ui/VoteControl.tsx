@@ -24,9 +24,9 @@ export function VoteControl({
     void Haptics.selectionAsync().catch(() => undefined);
     onVote(next);
   };
-  const iconSize = labeled ? 24 : 20;
+  const iconSize = labeled ? 24 : 22;
   const count = (selected: boolean, color: string) => [
-    labeled ? theme.type.body : theme.type.caption,
+    theme.type.body,
     { color: selected ? color : theme.colors.text, fontWeight: '600' as const, fontVariant: ['tabular-nums' as const] },
   ];
   const side = { minHeight: 44, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 4, paddingRight: 8 };

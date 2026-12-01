@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { RichText } from '@/components/scripture/RichText';
+import { IconButton } from '@/components/ui/IconButton';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { VoteControl } from '@/components/ui/VoteControl';
 import { formatRelativeTime } from '@/lib/time';
@@ -63,17 +64,17 @@ export function CommentCard({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <VoteControl onVote={onVote} upvotes={comment.upvotes ?? 0} value={comment.userVote} />
           {onReply ? (
-            <Pressable accessibilityRole="button" onPress={onReply}>
-              <Text style={[theme.type.caption, { color: theme.colors.primary, fontWeight: '600' }]}>Reply</Text>
+            <Pressable accessibilityRole="button" hitSlop={4} onPress={onReply} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}>
+              <Text style={[theme.type.body, { color: theme.colors.primary, fontWeight: '600' }]}>Reply</Text>
             </Pressable>
           ) : null}
-          <Pressable accessibilityLabel="Comment actions" onPress={onMenu}>
-            <Text style={[theme.type.caption, { color: theme.colors.secondary }]}>More</Text>
-          </Pressable>
+          <View style={{ marginLeft: 'auto' }}>
+            <IconButton color={theme.colors.muted} label="Comment actions" name="ellipsis-horizontal" onPress={onMenu} />
+          </View>
         </View>
       ) : null}
       {hiddenReplyCount > 0 && onViewReplies ? (
-        <Pressable onPress={onViewReplies}>
+        <Pressable accessibilityRole="button" onPress={onViewReplies} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
           <Text style={[theme.type.caption, { color: theme.colors.primary, fontWeight: '600' }]}>View replies ({hiddenReplyCount})</Text>
         </Pressable>
       ) : null}

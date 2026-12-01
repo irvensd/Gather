@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -6,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { CommunityAvatar } from '@/components/community/CommunityAvatar';
 import { WeeklyPassage } from '@/components/feed/WeeklyPassage';
 import { readableCommunityName } from '@/constants/communities';
+import { communityColorFor, communityColorTone } from '@/constants/communityColors';
 import { memberLabel, membershipNotice, startedByLabel } from '@/lib/communityBrowse';
 import { FeedList } from '@/features/feed/FeedList';
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog';
@@ -73,7 +75,9 @@ export default function CommunityScreen() {
     return (
       <ScreenContainer>
         <IconButton label="Back" name="chevron-back" onPress={goBack} />
-        {community.isPending && !community.isPaused ? <LoadingSkeleton /> : (
+        {community.isPending && !community.isPaused ? (
+          <LoadingSkeleton />
+        ) : (
           <EmptyState
             title={missing ? 'Community unavailable' : 'Couldn’t load this community'}
             message={missing ? 'This community may have moved or closed.' : 'Check your connection and try again.'}
@@ -90,65 +94,107 @@ export default function CommunityScreen() {
   const members = memberLabel(item.memberCount);
   const moderates = !!capabilities.data && (capabilities.data.isAdmin || capabilities.data.communityIds.includes(item.id));
 
+  const tone = communityColorTone(communityColorFor(item.id, item.color), theme.scheme);
+  const buttonStyle = {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: theme.radius.md,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexDirection: 'row' as const,
+    gap: 6,
+    paddingHorizontal: theme.spacing.md,
+  };
+
   return (
     <ScreenContainer>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: theme.spacing.lg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <IconButton label="Back" name="chevron-back" onPress={goBack} />
-        <CommunityAvatar icon={item.icon} color={item.color} size={28} />
-        <Text numberOfLines={1} style={[theme.type.section, { color: theme.colors.text, flex: 1, marginLeft: 8 }]}>
-          {readableCommunityName(item.name)}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={joined ? 'Leave community' : 'Join community'}
-          disabled={membership.isPending}
-          onPress={() => {
-            if (!session) {
-              setJoinPrompt(true);
-              return;
-            }
-            membership.mutate(!item.joined);
-          }}
-          style={{
-            minHeight: 44,
-            paddingHorizontal: 14,
-            borderRadius: theme.radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: joined ? 'transparent' : theme.colors.primary,
-            borderWidth: joined ? 1 : 0,
-            borderColor: theme.colors.border,
-          }}
-          testID="community-join"
-        >
-          <Text style={[theme.type.caption, { color: joined ? theme.colors.text : theme.colors.onPrimary, fontWeight: '600' }]}>
-            {joined ? 'Leave' : 'Join'}
-          </Text>
-        </Pressable>
       </View>
       <FeedList
         communityId={item.id}
         filter={sort === 'following' ? 'new' : sort}
         header={
           <View style={{ paddingBottom: theme.spacing.md, gap: theme.spacing.md }}>
+            <View
+              style={{
+                backgroundColor: tone.background,
+                marginHorizontal: theme.spacing.lg,
+                borderRadius: theme.radius.lg,
+                padding: theme.spacing.lg,
+                gap: theme.spacing.lg,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
+                <View style={{ padding: 4, borderRadius: 40, backgroundColor: theme.colors.background }}>
+                  <CommunityAvatar icon={item.icon} color={communityColorFor(item.id, item.color)} size={64} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text accessibilityRole="header" style={[theme.type.title, { color: theme.colors.text, letterSpacing: -0.4 }]}>
+                    {readableCommunityName(item.name)}
+                  </Text>
+                  {members ? <Text style={[theme.type.body, { color: tone.foreground }]}>{members}</Text> : null}
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={joined ? 'Leave community' : 'Join community'}
+                  disabled={membership.isPending}
+                  onPress={() => {
+                    if (!session) {
+                      setJoinPrompt(true);
+                      return;
+                    }
+                    membership.mutate(!item.joined);
+                  }}
+                  style={({ pressed }) => [
+                    buttonStyle,
+                    {
+                      backgroundColor: joined ? theme.colors.background : theme.colors.primary,
+                      borderWidth: joined ? 1 : 0,
+                      borderColor: theme.colors.border,
+                      opacity: pressed || membership.isPending ? 0.8 : 1,
+                    },
+                  ]}
+                  testID="community-join"
+                >
+                  {joined ? null : <Ionicons color={theme.colors.onPrimary} name="add" size={20} />}
+                  <Text style={[theme.type.section, { color: joined ? theme.colors.text : theme.colors.onPrimary }]}>{joined ? 'Leave' : 'Join'}</Text>
+                </Pressable>
+                {session ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push(`/compose?communityId=${item.id}`)}
+                    style={({ pressed }) => [buttonStyle, { backgroundColor: theme.colors.background, opacity: pressed ? 0.8 : 1 }]}
+                  >
+                    <Ionicons color={theme.colors.text} name="create-outline" size={20} />
+                    <Text style={[theme.type.section, { color: theme.colors.text }]}>Post</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
             {slug === 'sabbath-school' ? <WeeklyPassage /> : null}
-            <View style={{ paddingHorizontal: theme.spacing.lg, gap: theme.spacing.md }}>
+            <View style={{ paddingHorizontal: theme.spacing.lg, gap: theme.spacing.sm }}>
               <Text style={[theme.type.body, { color: theme.colors.text }]}>{item.description}</Text>
-              <Text style={[theme.type.body, { color: theme.colors.text }]}>
+              <Text style={[theme.type.body, { color: theme.colors.muted }]}>
                 {item.createdByUsername ? (
-                  <Text onPress={() => router.push(`/user/${item.createdByUsername}`)} style={{ fontWeight: '600' }}>
+                  <Text onPress={() => router.push(`/user/${item.createdByUsername}`)} style={{ color: theme.colors.text, fontWeight: '600' }}>
                     {startedByLabel(item)}
                   </Text>
                 ) : (
                   startedByLabel(item)
                 )}
               </Text>
-              <Text style={[theme.type.caption, { color: theme.colors.text }]}>
-                {members ? `${members}  ·  ` : null}
-                <Text onPress={() => setRules((value) => !value)} style={{ color: theme.colors.primary, fontWeight: '600' }}>
-                  {rules ? 'Hide rules' : 'Rules'}
-                </Text>
-              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: rules }}
+                onPress={() => setRules((value) => !value)}
+                style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}
+              >
+                <Text style={[theme.type.body, { color: theme.colors.primary, fontWeight: '600' }]}>{rules ? 'Hide rules' : 'Community rules'}</Text>
+                <Ionicons color={theme.colors.primary} name={rules ? 'chevron-up' : 'chevron-down'} size={18} />
+              </Pressable>
               {rules ? <Text style={[theme.type.body, { color: theme.colors.text }]}>{item.rules}</Text> : null}
               {moderates ? (
                 <View style={{ flexDirection: 'row', gap: theme.spacing.lg }}>
@@ -166,24 +212,14 @@ export default function CommunityScreen() {
                   </Text>
                 </View>
               ) : null}
-              <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-                <SegmentedFilter
-                  onChange={(value) => setSort(value)}
-                  options={[
-                    { value: 'new', label: 'New' },
-                    { value: 'popular', label: 'Popular' },
-                  ]}
-                  value={sort === 'following' ? 'new' : sort}
-                />
-                {session ? (
-                  <Text
-                    onPress={() => router.push(`/compose?communityId=${item.id}`)}
-                    style={[theme.type.body, { color: theme.colors.primary, fontWeight: '600', paddingBottom: 8 }]}
-                  >
-                    Post
-                  </Text>
-                ) : null}
-              </View>
+              <SegmentedFilter
+                onChange={(value) => setSort(value)}
+                options={[
+                  { value: 'new', label: 'New' },
+                  { value: 'popular', label: 'Popular' },
+                ]}
+                value={sort === 'following' ? 'new' : sort}
+              />
             </View>
           </View>
         }
